@@ -75,6 +75,7 @@ private:
     enum DisplayMode { Hidden = 0, Incomes = 1, Totals = 2, Both = 3 };
     DisplayMode m_displayMode = Both;
     int m_enabledView = -1, m_requestedView = -1, m_totalsColumns = 1;
+    unsigned m_dialogRevision = 0;
     int m_incomeLayout = -1, m_totalsLayout = -1;
     bool m_layoutReplay = false, m_sideBySide = false;
     bool m_wheelDockActive = false;

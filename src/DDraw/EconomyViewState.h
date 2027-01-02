@@ -108,13 +108,20 @@ namespace EconomyView
 
         // Update saved preference from an explicit in-game view change
         // (F4 cycle or mouse wheel swap). Never alters the other session's mode.
-        void SetForSession(int mode, bool replaySession)
+        // Returns false when a replay's saved Totals/Both choice is preserved
+        // while all totals categories are temporarily unchecked.
+        bool SetForSession(int mode, bool replaySession, bool totalsCategoriesEnabled = true)
         {
             const Mode m = static_cast<Mode>(mode & 3);
             if (replaySession)
+            {
+                if (!totalsCategoriesEnabled && (replay == Totals || replay == Both))
+                    return false;
                 replay = m;
-            else
-                live = ClampLive(m);
+                return true;
+            }
+            live = ClampLive(m);
+            return true;
         }
 
         // Handle user clicking the Ctrl-F2 "Show" button (rawNextState is
@@ -130,17 +137,20 @@ namespace EconomyView
             const Mode chosen = FromButtonState(state);
             if (inGame)
             {
-                SetForSession(chosen, replaySession);
+                // Explicit Show click in a replay always updates replay preference,
+                // even when all totals categories are unchecked.
+                SetForSession(chosen, replaySession, /*totalsCategoriesEnabled=*/true);
             }
             else
             {
-                // Pre-game menu edits the replay/general preference. Also keep
-                // live preference aligned when turning bars Off or selecting a
-                // mode that includes Incomes (Incomes or Both).
+                // Pre-game menu edits the replay/general preference. Also align
+                // live preference on Off or Incomes, but leave live untouched
+                // when picking replay-only views (Totals or Both) so a live Off
+                // preference is not silently turned back on.
                 replay = chosen;
                 if (chosen == Hidden)
                     live = Hidden;
-                else if (chosen == Incomes || chosen == Both)
+                else if (chosen == Incomes)
                     live = Incomes;
             }
             return state;

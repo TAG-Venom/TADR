@@ -164,6 +164,12 @@ static void TestUncheckingTotalsCategoriesDoesNotClobberReplayPreference()
     CHECK(Effective(p.ForSession(true), false) == Incomes);
     CHECK(p.replay == Both);
 
+    // Pressing F4 while all totals categories are unchecked does not overwrite saved Both/Totals
+    CHECK(!p.SetForSession(Hidden, true, /*totalsCategoriesEnabled=*/false));
+    CHECK(p.replay == Both);
+    CHECK(!p.SetForSession(Incomes, true, /*totalsCategoriesEnabled=*/false));
+    CHECK(p.replay == Both);
+
     // Re-checking any totals category brings Both right back
     CHECK(p.DisplayMode(true, true, true) == Both);
     CHECK(Effective(p.ForSession(true), true) == Both);
@@ -172,6 +178,9 @@ static void TestUncheckingTotalsCategoriesDoesNotClobberReplayPreference()
     int state = p.OnButtonClick(1, true, true, false);
     CHECK(state == ToButtonState(Hidden));
     CHECK(p.replay == Hidden);
+    // Once replay is no longer Totals/Both, F4 updates it normally even with boxes unchecked
+    CHECK(p.SetForSession(Incomes, true, /*totalsCategoriesEnabled=*/false));
+    CHECK(p.replay == Incomes);
 }
 
 static void TestPreGameMenuBehavior()
@@ -195,18 +204,17 @@ static void TestPreGameMenuBehavior()
     CHECK(p.replay == Incomes);
     CHECK(p.live == Incomes);
 
-    // Clicking Show -> Totals sets replay = Totals and keeps live unchanged
+    // Clicking Show -> Totals or Both keeps live = Hidden untouched
     p.live = Hidden;
     state = p.OnButtonClick(ToButtonState(Totals), false, false, true);
     CHECK(state == ToButtonState(Totals));
     CHECK(p.replay == Totals);
     CHECK(p.live == Hidden);
 
-    // Clicking Show -> Both sets replay = Both and enables live incomes
     state = p.OnButtonClick(ToButtonState(Both), false, false, true);
     CHECK(state == ToButtonState(Both));
     CHECK(p.replay == Both);
-    CHECK(p.live == Incomes);
+    CHECK(p.live == Hidden);
 
     // Restore in pre-game menu restores both replay and live
     p.replay = Hidden;

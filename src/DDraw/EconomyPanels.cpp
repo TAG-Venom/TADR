@@ -359,10 +359,12 @@ void EconomyPanels::Layout()
     // Totals cannot be displayed in live play or when all categories are off.
     // Clamp the effective view without overwriting the saved replay preference.
     requested = EconomyView::Effective(requested, (enabled & Totals) != 0);
-    if (m_requestedView != requested || m_enabledView != enabled || m_layoutReplay != replay)
+    const unsigned rev = dialog ? dialog->GetEconomyViewRevision() : 0;
+    if (m_dialogRevision != rev || m_requestedView != requested || m_enabledView != enabled || m_layoutReplay != replay)
     {
         m_displayMode = static_cast<DisplayMode>(requested);
         m_requestedView = requested;
+        m_dialogRevision = rev;
         m_bars.hidden = m_totals.hidden = false;
         m_bars.collapsedX = m_totals.collapsedX = m_bars.collapsedY = m_totals.collapsedY = -1;
         m_enabledView = enabled;
@@ -526,7 +528,19 @@ void EconomyPanels::Layout()
 void EconomyPanels::PublishView()
 {
     auto dialog = static_cast<Dialog*>(LocalShare->Dialog);
-    if (dialog) dialog->SetEconomyView(m_displayMode, ReplaySession());
+    if (dialog)
+    {
+        if (dialog->SetEconomyView(m_displayMode, ReplaySession()))
+        {
+            m_requestedView = m_displayMode;
+            m_dialogRevision = dialog->GetEconomyViewRevision();
+        }
+        else
+        {
+            dialog->SyncEconomyViewControl(m_displayMode);
+        }
+        return;
+    }
     m_requestedView = m_displayMode;
 }
 
@@ -543,6 +557,7 @@ void EconomyPanels::ResetPositions()
     {
         m_displayMode = static_cast<DisplayMode>(dialog->RestoreEconomyView());
         m_requestedView = m_displayMode;
+        m_dialogRevision = dialog->GetEconomyViewRevision();
     }
     else
     {

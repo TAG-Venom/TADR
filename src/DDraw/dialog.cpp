@@ -285,6 +285,7 @@ void Dialog::BuildControls()
             const bool inGame = DataShare && DataShare->TAProgress == TAInGame;
             const bool replay = EconomyPanels::IsReplaySession();
             const int next = m_economyPrefs.OnButtonClick(state, inGame, replay, GetReplayTotalsEnabled());
+            ++m_economyViewRevision;
             m_economyViewButton->SetState(next);
         }));
     AddEnhancedControl(std::make_shared<Label>(132, 156, "Mouse wheel swaps Incomes/Totals in single view"));
@@ -676,13 +677,16 @@ int Dialog::GetEconomyView(bool replay)
     return m_economyPrefs.ForSession(replay);
 }
 
-void Dialog::SetEconomyView(int view, bool replay)
+bool Dialog::SetEconomyView(int view, bool replay)
 {
-    m_economyPrefs.SetForSession(view, replay);
+    const bool totalsEnabled = GetReplayTotalsEnabled();
+    if (!m_economyPrefs.SetForSession(view, replay, totalsEnabled))
+        return false;
     SyncEconomyViewControl(m_economyPrefs.DisplayMode(
         DataShare && DataShare->TAProgress == TAInGame,
         replay,
-        GetReplayTotalsEnabled()));
+        totalsEnabled));
+    return true;
 }
 
 void Dialog::SyncEconomyViewControl(int displayMode)
@@ -704,6 +708,7 @@ int Dialog::RestoreEconomyView()
     const bool inGame = DataShare && DataShare->TAProgress == TAInGame;
     const bool replay = EconomyPanels::IsReplaySession();
     const EconomyView::Mode restored = m_economyPrefs.OnRestore(inGame, replay, GetReplayTotalsEnabled());
+    ++m_economyViewRevision;
     SyncEconomyViewControl(restored);
     return restored;
 }

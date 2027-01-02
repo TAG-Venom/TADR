@@ -88,9 +88,10 @@ public:
 	int GetIncomeLayout();
 	bool GetNewResourceBarsEnabled();
 	int GetEconomyView(bool replay);
-	void SetEconomyView(int view, bool replay);
+	bool SetEconomyView(int view, bool replay);
 	void SyncEconomyViewControl(int displayMode = -1);
 	int RestoreEconomyView();
+	unsigned GetEconomyViewRevision() const { return m_economyViewRevision; }
 
   private:
 	enum Page { Controls, Units, Economy, Rendering, MaxPages };
@@ -131,6 +132,7 @@ public:
 	std::shared_ptr <Button>          m_unitTotalsButton;
 	std::shared_ptr <Button>          m_economyViewButton;
 	EconomyView::Preferences          m_economyPrefs;
+	unsigned                          m_economyViewRevision = 0;
 	std::shared_ptr <Button>          m_replayTotalsLayoutButton;
 	std::shared_ptr <Button>          m_incomeLayoutButton;
 	std::shared_ptr <Button>          m_resourceBarStyleButton;
